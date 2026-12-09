@@ -1,5 +1,12 @@
 # Composition over Inheritance
 
+**Ưu tiên kết hợp đối tượng hơn kế thừa**
+
+**Họ và tên:** Nguyễn Minh Bão Khang  
+**MSSV:** 25120350  
+**Ngôn ngữ minh họa:** C++17  
+**Ngày nộp:** 09/12/2026
+
 ## Phần 1 – Khái niệm cơ bản
 
 ### 1. Kế thừa (Inheritance)
@@ -394,3 +401,19 @@ Trong quá trình nghiên cứu, em đã chỉnh sửa code trực tiếp trên 
 - **[6]** Refactoring.Guru. *Strategy*. Không ghi năm. [Bài viết Strategy](https://refactoring.guru/design-patterns/strategy).
 - **[7]** Refactoring.Guru. *Decorator*. Không ghi năm. [Bài viết Decorator](https://refactoring.guru/design-patterns/decorator).
 - **[8]** Robert C. Martin. *Design Principles and Design Patterns*. 2000. [Object Mentor](https://objectmentor.com/resources/articles/Principles_and_Patterns.pdf).
+
+## Khai báo sử dụng AI (AI Use Statement)
+
+**Tôi đã sử dụng công cụ AI trong quá trình thực hiện bài nghiên cứu.**
+
+**Công cụ sử dụng:** ChatGPT, Gemini.
+
+**Mục đích sử dụng:** Hỗ trợ tìm kiếm tài liệu tham khảo đáng tin cậy và dễ tiếp cận; giải thích các khái niệm, gợi mở vấn đề và thảo luận về các quyết định thiết kế. Hỗ trợ xây dựng mã nguồn minh họa, thiết lập script biên dịch C++ và môi trường LaTeX trên GitHub; chuyển đổi văn bản sang định dạng LaTeX, biên tập và rà soát nội dung báo cáo và mã nguồn.
+
+Tôi đã kiểm tra tất cả tài liệu tham khảo, biên dịch và chạy thử toàn bộ mã nguồn được nộp. Phần 5 – Kết luận cá nhân hoàn toàn do tôi tự viết.
+
+**Họ và tên:** Nguyễn Minh Bão Khang
+
+**MSSV:** 25120350
+
+**Ngày:** 09/12/2026
