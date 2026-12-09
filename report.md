@@ -182,6 +182,127 @@ Lớp `FileSender` chứa danh sách các đối tượng `FileProcessor`. Các 
 
 Composition cho phép xây dựng các chức năng riêng biệt và lắp ghép theo nhu cầu thay vì tạo lớp cho từng tổ hợp. Tuy nhiên, hệ thống phải quản lý thứ tự xử lý, định dạng dữ liệu và cấu hình tương ứng ở phía nhận. Cách tổ chức này vận dụng nguyên tắc kết hợp hành vi được trình bày trong [1, C.120] và [7, mục “Solution”], nhưng không phải mẫu Decorator hoàn chỉnh.
 
+## Phần 3 – Vấn đề thiết kế và tái cấu trúc
+
+### 1. Các vấn đề thiết kế
+
+#### Fragile Base Class Problem là gì?
+
+Vấn đề lớp cơ sở dễ vỡ xảy ra khi lớp dẫn xuất phụ thuộc vào chi tiết cài đặt của lớp cơ sở. Một thay đổi tưởng như hợp lệ ở lớp cơ sở có thể làm lớp dẫn xuất hoạt động sai dù giao diện không đổi. [4]
+
+Ví dụ, `TrackingCounter` ghi đè `add()` để tăng biến theo dõi. Nếu `Counter::addTwo()` chuyển từ tăng trực tiếp bộ đếm thêm 2 sang gọi `add()` hai lần, hàm ghi đè có thể làm bộ đếm theo dõi tăng thêm ngoài dự kiến. Nếu lớp theo dõi chứa một `Counter` thay vì kế thừa, các lời gọi nội bộ của `Counter` không tự động gọi hàm của lớp theo dõi.
+
+#### Subclass Explosion là gì?
+
+Bùng nổ lớp con xảy ra khi một lớp dẫn xuất được tạo cho mỗi tổ hợp hành vi độc lập. Với n tính năng tùy chọn, mỗi tính năng có hai trạng thái bật hoặc tắt, số tổ hợp là 2ⁿ. Thiết kế một lớp cụ thể cho mỗi tổ hợp làm số lớp tăng theo cấp số nhân. [7, mục “Problem”]
+
+Composition tách từng hành vi thành một thành phần và lắp ghép chúng theo nhu cầu. Số tổ hợp vẫn giữ nguyên nhưng không cần một lớp riêng cho mỗi tổ hợp.
+
+#### Vi phạm Liskov Substitution Principle là gì?
+
+Vi phạm nguyên lý thay thế Liskov xảy ra khi lớp con không giữ cam kết hành vi của lớp cha, khiến mã sử dụng kiểu cha không còn hoạt động như dự kiến. Quan hệ kế thừa hợp lệ về cú pháp chưa đảm bảo khả năng thay thế về hành vi. [5] [2]
+
+Ví dụ, `Rectangle` cho phép thay đổi chiều rộng và chiều cao độc lập. Nếu `Square` kế thừa `Rectangle` và ghi đè các hàm thay đổi kích thước để giữ hai cạnh bằng nhau, việc đặt chiều rộng bằng 5 rồi chiều cao bằng 10 cho diện tích 100 thay vì 50. Có thể sửa thiết kế bằng cách cho hai lớp kế thừa giao diện `Shape` chỉ quy định hành vi tính diện tích.
+
+### 2. Trước và sau khi tái cấu trúc
+
+#### Bối cảnh bài toán là gì?
+
+Xét chức năng truyền tệp giả định của LAN Chat ở Phần 2. Người dùng có thể bật hoặc tắt ba bước nén, mã hóa và tính checksum. Thứ tự xử lý được quy định cố định: nén trước, mã hóa sau, rồi tính checksum trên dữ liệu gửi. Chương trình chỉ mô phỏng thứ tự xử lý, không triển khai thuật toán hoặc truyền tệp thật.
+
+#### Thiết kế ban đầu như thế nào?
+
+Lớp trừu tượng `FileSender` cung cấp hàm `send()` và quy định hàm ảo thuần túy `prepare()`. Tám lớp dẫn xuất ghi đè `prepare()` để biểu diễn từng tổ hợp, bao gồm cả trường hợp không có bước xử lý.
+
+```text
+FileSender (abstract)
+    + send()
+    # prepare() = 0
+    |
+    +-- NormalSender
+    +-- CompressedSender
+    +-- EncryptedSender
+    +-- ChecksumSender
+    +-- CompressedEncryptedSender
+    +-- CompressedChecksumSender
+    +-- EncryptedChecksumSender
+    +-- CompressedEncryptedChecksumSender
+```
+
+Mỗi lớp bên dưới kế thừa công khai từ `FileSender`.
+
+Mã nguồn: [file_sender_before.cpp](src/refactoring/file_sender_before.cpp).
+
+```cpp
+class CompressedEncryptedSender : public FileSender {
+protected:
+    std::string prepare() const override {
+        return "Compress -> Encrypt -> ";
+    }
+};
+```
+
+#### Bằng chứng về hạn chế là gì?
+
+Với ba tính năng, thiết kế cần tám lớp cụ thể và một lớp cơ sở. Nếu bổ sung tính năng tùy chọn thứ tư, cần 16 lớp cụ thể, tức thêm tám lớp. Đây là hệ quả của cách tổ chức một lớp cho mỗi tổ hợp, không phải hạn chế bắt buộc của mọi thiết kế kế thừa.
+
+| Số tính năng | Kế thừa (tổng số lớp) | Composition (tổng số lớp) |
+|---|---:|---:|
+| 3 | 9 | 5 |
+| 4 | 17 | 6 |
+| 5 | 33 | 7 |
+
+Cột kế thừa được tính bằng 2ⁿ + 1 (một lớp cơ sở); cột composition bằng n + 2 (n lớp thành phần, một giao diện và một lớp điều phối). Các số liệu từ bốn tính năng trở lên là dự báo theo mô hình, không phải số lớp đã triển khai.
+
+#### Thiết kế sau khi tái cấu trúc như thế nào?
+
+Lớp `FileSender` sở hữu danh sách con trỏ `FileProcessor*`. Ba lớp `Compressor`, `Encryptor` và `ChecksumProcessor` thực hiện giao diện `FileProcessor`. Hàm `send()` gọi từng thành phần theo thứ tự thêm vào danh sách, sau đó mô phỏng gửi tệp.
+
+```text
+FileSender 1 *-------- 0..* FileProcessor (abstract)
++ addProcessor()            + process() = 0
++ send()                     |
+                             +-- Compressor
+                             +-- Encryptor
+                             +-- ChecksumProcessor
+```
+
+Dấu * biểu thị quan hệ sở hữu thành phần; ba lớp xử lý kế thừa công khai từ `FileProcessor`.
+
+Mã nguồn: [file_sender_after.cpp](src/refactoring/file_sender_after.cpp).
+
+```cpp
+FileSender sender;
+sender.addProcessor(new Compressor());
+sender.addProcessor(new Encryptor());
+sender.send();
+```
+
+#### Kết quả thực thi như thế nào?
+
+Hai chương trình được biên dịch riêng bằng C++17 với các cờ `-Wall -Wextra -Wpedantic -Werror`. Cả hai chạy thành công và kết quả console trùng nhau ở cả tám tổ hợp:
+
+```text
+1. Send
+2. Compress -> Send
+3. Encrypt -> Send
+4. Checksum -> Send
+5. Compress -> Encrypt -> Send
+6. Compress -> Checksum -> Send
+7. Encrypt -> Checksum -> Send
+8. Compress -> Encrypt -> Checksum -> Send
+```
+
+Kết quả cho thấy refactor giữ nguyên hành vi quan sát được của chương trình mô phỏng. Việc kiểm tra không chứng minh tính đúng đắn của thuật toán nén, mã hóa hoặc giao thức mạng thực tế.
+
+#### Thiết kế mới cải thiện điều gì?
+
+Số lớp giảm từ 9 xuống 5 với ba tính năng. Nếu có thêm một bước xử lý, chỉ cần thêm lớp thành phần mới và cập nhật mã cấu hình thay vì tạo lớp cho mọi tổ hợp mới. Các thành phần có thể được phát triển và kiểm thử riêng. [1, C.120] [7]
+
+#### Thiết kế mới có đánh đổi gì?
+
+Lớp điều phối phải quản lý danh sách thành phần, thứ tự thực hiện và vòng đời của các đối tượng. Với con trỏ thông thường, `FileSender` phải giải phóng các thành phần trong destructor và ngăn sao chép để tránh giải phóng bộ nhớ hai lần. Các cấu hình không hợp lệ vẫn cần được kiểm soát; composition không tự đảm bảo mọi tổ hợp hoạt động đúng.
+
 ## Tài liệu tham khảo
 
 - **[1]** Bjarne Stroustrup và Herb Sutter (biên tập). *C++ Core Guidelines*. 2015–nay. [Standard C++ Foundation](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c-hier-class-hierarchies-oop).

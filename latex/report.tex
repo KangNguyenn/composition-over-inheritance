@@ -287,8 +287,131 @@ Lớp \texttt{FileSender} chứa danh sách các đối tượng \texttt{FilePro
 Composition cho phép xây dựng các chức năng riêng biệt và lắp ghép theo nhu cầu thay vì tạo lớp cho từng tổ hợp. Tuy nhiên, hệ thống phải quản lý thứ tự xử lý, định dạng dữ liệu và cấu hình tương ứng ở phía nhận. Cách tổ chức này vận dụng nguyên tắc kết hợp hành vi được trình bày trong \cite[C.120]{cppcoreguidelines} và \cite[mục “Solution”]{refactoringguru-decorator}, nhưng không phải mẫu Decorator hoàn chỉnh.
 
 \section{Vấn đề thiết kế và tái cấu trúc}
+
 \subsection{Các vấn đề thiết kế}
+
+\subsubsection{Fragile Base Class Problem là gì?}
+
+Vấn đề lớp cơ sở dễ vỡ xảy ra khi lớp dẫn xuất phụ thuộc vào chi tiết cài đặt của lớp cơ sở. Một thay đổi tưởng như hợp lệ ở lớp cơ sở có thể làm lớp dẫn xuất hoạt động sai dù giao diện không đổi. \cite{mikhajlov1998fragile}
+
+Ví dụ, \texttt{TrackingCounter} ghi đè \texttt{add()} để tăng biến theo dõi. Nếu \texttt{Counter::addTwo()} chuyển từ tăng trực tiếp bộ đếm thêm 2 sang gọi \texttt{add()} hai lần, hàm ghi đè có thể làm bộ đếm theo dõi tăng thêm ngoài dự kiến. Nếu lớp theo dõi chứa một \texttt{Counter} thay vì kế thừa, các lời gọi nội bộ của \texttt{Counter} không tự động gọi hàm của lớp theo dõi.
+
+\subsubsection{Subclass Explosion là gì?}
+
+Bùng nổ lớp con xảy ra khi một lớp dẫn xuất được tạo cho mỗi tổ hợp hành vi độc lập. Với n tính năng tùy chọn, mỗi tính năng có hai trạng thái bật hoặc tắt, số tổ hợp là \(2^n\). Thiết kế một lớp cụ thể cho mỗi tổ hợp làm số lớp tăng theo cấp số nhân. \cite[mục “Problem”]{refactoringguru-decorator}
+
+Composition tách từng hành vi thành một thành phần và lắp ghép chúng theo nhu cầu. Số tổ hợp vẫn giữ nguyên nhưng không cần một lớp riêng cho mỗi tổ hợp.
+
+\subsubsection{Vi phạm Liskov Substitution Principle là gì?}
+
+Vi phạm nguyên lý thay thế Liskov xảy ra khi lớp con không giữ cam kết hành vi của lớp cha, khiến mã sử dụng kiểu cha không còn hoạt động như dự kiến. Quan hệ kế thừa hợp lệ về cú pháp chưa đảm bảo khả năng thay thế về hành vi. \cite{liskov1994subtyping} \cite{cppreference-derived}
+
+Ví dụ, \texttt{Rectangle} cho phép thay đổi chiều rộng và chiều cao độc lập. Nếu \texttt{Square} kế thừa \texttt{Rectangle} và ghi đè các hàm thay đổi kích thước để giữ hai cạnh bằng nhau, việc đặt chiều rộng bằng 5 rồi chiều cao bằng 10 cho diện tích 100 thay vì 50. Có thể sửa thiết kế bằng cách cho hai lớp kế thừa giao diện \texttt{Shape} chỉ quy định hành vi tính diện tích.
+
 \subsection{Trước và sau khi tái cấu trúc}
+
+\subsubsection{Bối cảnh bài toán là gì?}
+
+Xét chức năng truyền tệp giả định của LAN Chat ở Phần 2. Người dùng có thể bật hoặc tắt ba bước nén, mã hóa và tính checksum. Thứ tự xử lý được quy định cố định: nén trước, mã hóa sau, rồi tính checksum trên dữ liệu gửi. Chương trình chỉ mô phỏng thứ tự xử lý, không triển khai thuật toán hoặc truyền tệp thật.
+
+\subsubsection{Thiết kế ban đầu như thế nào?}
+
+Lớp trừu tượng \texttt{FileSender} cung cấp hàm \texttt{send()} và quy định hàm ảo thuần túy \texttt{prepare()}. Tám lớp dẫn xuất ghi đè \texttt{prepare()} để biểu diễn từng tổ hợp, bao gồm cả trường hợp không có bước xử lý.
+
+\begin{verbatim}
+FileSender (abstract)
+    + send()
+    # prepare() = 0
+    |
+    +-- NormalSender
+    +-- CompressedSender
+    +-- EncryptedSender
+    +-- ChecksumSender
+    +-- CompressedEncryptedSender
+    +-- CompressedChecksumSender
+    +-- EncryptedChecksumSender
+    +-- CompressedEncryptedChecksumSender
+\end{verbatim}
+
+Mỗi lớp bên dưới kế thừa công khai từ \texttt{FileSender}.
+
+Mã nguồn: \href{https://github.com/KangNguyenn/composition-over-inheritance/blob/latex-report/src/refactoring/file_sender_before.cpp}{file\_sender\_before.cpp}.
+
+\begin{lstlisting}
+class CompressedEncryptedSender : public FileSender {
+protected:
+    std::string prepare() const override {
+        return "Compress -> Encrypt -> ";
+    }
+};
+\end{lstlisting}
+
+\subsubsection{Bằng chứng về hạn chế là gì?}
+
+Với ba tính năng, thiết kế cần tám lớp cụ thể và một lớp cơ sở. Nếu bổ sung tính năng tùy chọn thứ tư, cần 16 lớp cụ thể, tức thêm tám lớp. Đây là hệ quả của cách tổ chức một lớp cho mỗi tổ hợp, không phải hạn chế bắt buộc của mọi thiết kế kế thừa.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Số tính năng} & \textbf{Kế thừa (tổng số lớp)} & \textbf{Composition (tổng số lớp)} \\
+\midrule
+3 & 9 & 5 \\
+4 & 17 & 6 \\
+5 & 33 & 7 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Cột kế thừa được tính bằng \(2^n\) + 1 (một lớp cơ sở); cột composition bằng n + 2 (n lớp thành phần, một giao diện và một lớp điều phối). Các số liệu từ bốn tính năng trở lên là dự báo theo mô hình, không phải số lớp đã triển khai.
+
+\subsubsection{Thiết kế sau khi tái cấu trúc như thế nào?}
+
+Lớp \texttt{FileSender} sở hữu danh sách con trỏ \texttt{FileProcessor*}. Ba lớp \texttt{Compressor}, \texttt{Encryptor} và \texttt{ChecksumProcessor} thực hiện giao diện \texttt{FileProcessor}. Hàm \texttt{send()} gọi từng thành phần theo thứ tự thêm vào danh sách, sau đó mô phỏng gửi tệp.
+
+\begin{verbatim}
+FileSender 1 *-------- 0..* FileProcessor (abstract)
++ addProcessor()            + process() = 0
++ send()                     |
+                             +-- Compressor
+                             +-- Encryptor
+                             +-- ChecksumProcessor
+\end{verbatim}
+
+Dấu * biểu thị quan hệ sở hữu thành phần; ba lớp xử lý kế thừa công khai từ \texttt{FileProcessor}.
+
+Mã nguồn: \href{https://github.com/KangNguyenn/composition-over-inheritance/blob/latex-report/src/refactoring/file_sender_after.cpp}{file\_sender\_after.cpp}.
+
+\begin{lstlisting}
+FileSender sender;
+sender.addProcessor(new Compressor());
+sender.addProcessor(new Encryptor());
+sender.send();
+\end{lstlisting}
+
+\subsubsection{Kết quả thực thi như thế nào?}
+
+Hai chương trình được biên dịch riêng bằng C++17 với các cờ \texttt{-Wall -Wextra -Wpedantic -Werror}. Cả hai chạy thành công và kết quả console trùng nhau ở cả tám tổ hợp:
+
+\begin{verbatim}
+1. Send
+2. Compress -> Send
+3. Encrypt -> Send
+4. Checksum -> Send
+5. Compress -> Encrypt -> Send
+6. Compress -> Checksum -> Send
+7. Encrypt -> Checksum -> Send
+8. Compress -> Encrypt -> Checksum -> Send
+\end{verbatim}
+
+Kết quả cho thấy refactor giữ nguyên hành vi quan sát được của chương trình mô phỏng. Việc kiểm tra không chứng minh tính đúng đắn của thuật toán nén, mã hóa hoặc giao thức mạng thực tế.
+
+\subsubsection{Thiết kế mới cải thiện điều gì?}
+
+Số lớp giảm từ 9 xuống 5 với ba tính năng. Nếu có thêm một bước xử lý, chỉ cần thêm lớp thành phần mới và cập nhật mã cấu hình thay vì tạo lớp cho mọi tổ hợp mới. Các thành phần có thể được phát triển và kiểm thử riêng. \cite[C.120]{cppcoreguidelines} \cite{refactoringguru-decorator}
+
+\subsubsection{Thiết kế mới có đánh đổi gì?}
+
+Lớp điều phối phải quản lý danh sách thành phần, thứ tự thực hiện và vòng đời của các đối tượng. Với con trỏ thông thường, \texttt{FileSender} phải giải phóng các thành phần trong destructor và ngăn sao chép để tránh giải phóng bộ nhớ hai lần. Các cấu hình không hợp lệ vẫn cần được kiểm soát; composition không tự đảm bảo mọi tổ hợp hoạt động đúng.
 
 \section{Phân tích và đánh đổi thiết kế}
 \subsection{Composition có luôn tốt hơn?}

@@ -10,7 +10,7 @@ Bài nghiên cứu về nguyên tắc thiết kế trong lập trình hướng �
 |---|---|---|
 | 1 | Khái niệm kế thừa, composition và so sánh hai kỹ thuật | Đã có nội dung |
 | 2 | Ví dụ thực tế: thanh toán, tìm đường và xử lý tệp trong LAN Chat | Đã có nội dung |
-| 3 | Vấn đề thiết kế và tái cấu trúc | Chưa hoàn thiện |
+| 3 | Fragile Base Class, Subclass Explosion, vi phạm LSP và refactor LAN Chat | Đã có nội dung |
 | 4 | Phân tích đánh đổi, Strategy, Decorator, OCP và DIP | Chưa hoàn thiện |
 | 5 | Kết luận cá nhân | Chưa hoàn thiện |
 
@@ -39,6 +39,8 @@ Hai bản Markdown và LaTeX được duy trì đồng bộ về nội dung, đ�
 │   ├── examples/
 │   │   └── payment_demo.cpp
 │   └── refactoring/
+│       ├── file_sender_before.cpp
+│       └── file_sender_after.cpp
 ├── scripts/
 │   └── build-all.sh
 └── .github/
