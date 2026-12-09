@@ -83,13 +83,9 @@ public:
 };
 }
 
-int main(int argc, char* argv[]) {
-    if (argc != 1 && argc != 3) {
-        std::cerr << "Usage: payment_demo [name student_id]\n";
-        return 1;
-    }
-    std::cout << "Name: " << (argc == 3 ? argv[1] : "DEMO") << '\n';
-    std::cout << "Student ID: " << (argc == 3 ? argv[2] : "DEMO") << '\n';
+int main() {
+    std::cout << "Name: Nguyễn Minh Bão Khang\n";
+    std::cout << "Student ID: 25120350\n";
     std::cout << "[Inheritance - two independent checkout objects]\n";
     inheritance::CardCheckout card(150000);
     inheritance::CashCheckout cash(150000);
