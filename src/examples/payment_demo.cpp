@@ -1,6 +1,4 @@
 #include <iostream>
-#include <memory>
-#include <utility>
 
 namespace inheritance {
 class Checkout {
@@ -50,15 +48,31 @@ public:
 };
 class Checkout {
     int total;
-    std::unique_ptr<PaymentMethod> method;
+    PaymentMethod* method;
 public:
-    Checkout(int amount, std::unique_ptr<PaymentMethod> initial)
-        : total(amount), method(std::move(initial)) {}
-    void setMethod(std::unique_ptr<PaymentMethod> next) {
-        method = std::move(next);
+    // Checkout owns the PaymentMethod passed to it.
+    Checkout(int amount, PaymentMethod* initial)
+        : total(amount), method(initial) {}
+
+    ~Checkout() {
+        delete method;
     }
+
+    // Prevent copying an owning pointer (which would cause double delete).
+    Checkout(const Checkout&) = delete;
+    Checkout& operator=(const Checkout&) = delete;
+
+    void setMethod(PaymentMethod* next) {
+        if (method != next) {
+            delete method;
+            method = next;
+        }
+    }
+
     void pay() const {
-        if (method) method->process(total);
+        if (method != nullptr) {
+            method->process(total);
+        }
     }
 };
 // TODO (student): Add QR payment and demonstrate switching to it.
@@ -77,8 +91,8 @@ int main(int argc, char* argv[]) {
     card.pay();
     cash.pay();
     std::cout << "[Composition - same checkout, different method]\n";
-    composition::Checkout checkout(150000, std::make_unique<composition::Card>());
+    composition::Checkout checkout(150000, new composition::Card());
     checkout.pay();
-    checkout.setMethod(std::make_unique<composition::Cash>());
+    checkout.setMethod(new composition::Cash());
     checkout.pay();
 }
