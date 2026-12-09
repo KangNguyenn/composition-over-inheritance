@@ -11,7 +11,7 @@ Bài nghiên cứu về nguyên tắc thiết kế trong lập trình hướng �
 | 1 | Khái niệm kế thừa, composition và so sánh hai kỹ thuật | Đã có nội dung |
 | 2 | Ví dụ thực tế: thanh toán, tìm đường và xử lý tệp trong LAN Chat | Đã có nội dung |
 | 3 | Fragile Base Class, Subclass Explosion, vi phạm LSP và refactor LAN Chat | Đã có nội dung |
-| 4 | Phân tích đánh đổi, Strategy, Decorator, OCP và DIP | Chưa hoàn thiện |
+| 4 | Phân tích đánh đổi, Strategy, Decorator, OCP và DIP | Đã có nội dung |
 | 5 | Kết luận cá nhân | Chưa hoàn thiện |
 
 ## Báo cáo

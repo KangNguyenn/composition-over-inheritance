@@ -303,6 +303,75 @@ Số lớp giảm từ 9 xuống 5 với ba tính năng. Nếu có thêm một b
 
 Lớp điều phối phải quản lý danh sách thành phần, thứ tự thực hiện và vòng đời của các đối tượng. Với con trỏ thông thường, `FileSender` phải giải phóng các thành phần trong destructor và ngăn sao chép để tránh giải phóng bộ nhớ hai lần. Các cấu hình không hợp lệ vẫn cần được kiểm soát; composition không tự đảm bảo mọi tổ hợp hoạt động đúng.
 
+## Phần 4 – Phân tích và đánh đổi thiết kế
+
+### 1. Composition có luôn tốt hơn?
+
+Không. Việc lựa chọn phụ thuộc vào quan hệ giữa các đối tượng và nhu cầu thay đổi hành vi. Composition phù hợp khi cần kết hợp hoặc thay thế thành phần độc lập; kế thừa phù hợp khi các kiểu con có chung cam kết hành vi. [1, C.120 và C.129] [5]
+
+Ví dụ, với hệ thống hình học, lựa chọn cho `Circle`, `Rectangle` và `Triangle` kế thừa giao diện `Shape` giúp xử lý các hình qua hàm `area()` và `perimeter()`. Việc tách riêng chiến lược tính diện tích cho từng hình không cần thiết nếu công thức gắn cố định với loại hình.
+
+### 2. Nhược điểm của composition
+
+Trong ví dụ thanh toán, `Checkout` phải quản lý vòng đời của `PaymentMethod` vì thiết kế sử dụng con trỏ sở hữu. Không giải phóng đối tượng cũ khi thay phương thức có thể gây rò rỉ bộ nhớ; sao chép con trỏ sở hữu có thể dẫn đến giải phóng bộ nhớ hai lần. Đây là chi phí của cách quản lý thành phần bằng cấp phát động, không phải nhược điểm bắt buộc của mọi thiết kế composition.
+
+Composition cũng có thể làm tăng số giao diện, lời gọi trung gian và công việc cấu hình. Trong `FileSender`, ngoài việc quản lý thành phần, lớp điều phối còn phải bảo đảm thứ tự xử lý phù hợp. [6, mục “Pros and Cons”] [7, mục “Pros and Cons”]
+
+### 3. Khi composition bị lạm dụng
+
+Có. Với lớp `Rectangle` chỉ lưu kích thước và tính diện tích, chu vi, việc thực hiện các phép tính trực tiếp trong lớp đơn giản hơn việc tạo riêng `DimensionManager`, `AreaCalculator` và `PerimeterCalculator`.
+
+Việc chia lớp quá mức làm tăng số đối tượng và quan hệ phụ thuộc mà không mang lại lợi ích tương xứng. Chỉ nên tách thành phần khi có nhu cầu thay đổi độc lập, tái sử dụng hoặc kiểm thử riêng đủ rõ ràng. [1, C.120] [6, mục “Pros and Cons”]
+
+### 4. Khi nào nên dùng kế thừa?
+
+Kế thừa công khai phù hợp khi các lớp dẫn xuất thực sự là những kiểu cụ thể của lớp cơ sở, giữ được cam kết hành vi và cần được sử dụng qua giao diện chung. [1, C.120 và C.129] [5]
+
+Trong ví dụ tái cấu trúc ở Phần 3, `Compressor`, `Encryptor` và `ChecksumProcessor` đều là các kiểu `FileProcessor`. Kế thừa giao diện giúp `FileSender` quản lý chúng trong danh sách `FileProcessor*` và gọi `process()` thông qua tính đa hình. Composition và kế thừa được sử dụng cùng nhau, mỗi kỹ thuật đảm nhiệm một vai trò khác nhau.
+
+### 5. Strategy và Decorator
+
+#### Composition liên hệ với Strategy như thế nào?
+
+Strategy tách các cách thực hiện một hành vi thành các đối tượng có chung giao diện. Đối tượng chính chứa và ủy quyền công việc cho chiến lược được chọn. [6, mục “Solution”]
+
+Ví dụ, nhân vật trong trò chơi có thể sử dụng kiếm, cung hoặc phép thuật. Nếu mỗi thời điểm sử dụng một cách tấn công, lớp nhân vật có thể chứa một `AttackStrategy*` và thay chiến lược khi đổi vũ khí. Mã nguồn thanh toán ở Phần 2 áp dụng cùng cách tổ chức qua `PaymentMethod`.
+
+#### Composition liên hệ với Decorator như thế nào?
+
+Decorator bổ sung hành vi bằng cách bọc một đối tượng trong đối tượng khác có cùng giao diện. Lớp bọc ủy quyền thao tác cho đối tượng được bọc và thực hiện thêm hành vi trước hoặc sau thao tác đó. Có thể kết hợp nhiều lớp bọc. [7, mục “Solution”]
+
+Ví dụ, một nhân vật có thể nhận đồng thời hiệu ứng tăng sát thương và tăng giáp. Các lớp `DamageBuff` và `ArmorBuff` cùng thực hiện giao diện `Character` và mỗi lớp bọc một đối tượng `Character`. Khi cần nhiều hiệu ứng, các lớp bọc được lồng vào nhau thay vì tạo một lớp cho mỗi tổ hợp.
+
+```text
+ArmorBuff
+    -> DamageBuff
+        -> BasicCharacter
+```
+
+Strategy chủ yếu thay thế cách thực hiện một hành vi, còn Decorator bổ sung hành vi bằng các lớp bọc có thể kết hợp. Cả hai có thể sử dụng kế thừa giao diện để bảo đảm tính đa hình và composition để liên kết các đối tượng. Danh sách xử lý của `FileSender` ở Phần 3 không phải Decorator vì các bộ xử lý không bọc nhau qua cùng giao diện.
+
+### 6. Nguyên lý Open/Closed và Dependency Inversion
+
+#### Composition hỗ trợ Open/Closed Principle (OCP) như thế nào?
+
+OCP hướng đến việc bổ sung hành vi mà hạn chế sửa phần mã hiện có đối với những thay đổi đã dự kiến. [8, tr. 4–6]
+
+Trong ví dụ thanh toán, có thể bổ sung lớp `PayPalPayment` thực hiện giao diện `PaymentMethod` mà không cần sửa `Checkout::pay()`. Tuy nhiên, mã khởi tạo hoặc lựa chọn phương thức vẫn có thể phải cập nhật. Vì vậy, lớp `Checkout` hỗ trợ OCP đối với việc thêm phương thức thanh toán, không có nghĩa toàn bộ chương trình không bao giờ cần sửa đổi.
+
+#### Composition hỗ trợ Dependency Inversion Principle (DIP) như thế nào?
+
+DIP hướng đến việc để nghiệp vụ cấp cao và phần cài đặt cấp thấp cùng phụ thuộc vào giao diện trừu tượng, thay vì để nghiệp vụ cấp cao phụ thuộc trực tiếp vào chi tiết cài đặt. [8, tr. 12–13]
+
+Xét hai cách khai báo thành phần trong lớp `Checkout`:
+
+```cpp
+Card method;            // Phuong an A
+PaymentMethod* method;  // Phuong an B
+```
+
+Phương án B phù hợp hơn khi cần nhiều phương thức thanh toán: `Checkout` phụ thuộc vào giao diện `PaymentMethod`, còn `Card`, `Cash` và `QRPayment` thực hiện giao diện đó. Phương án A cũng sử dụng composition nhưng phụ thuộc trực tiếp vào lớp `Card`. Như vậy, composition tự nó không bảo đảm OCP và DIP; cách thiết kế giao diện và lựa chọn thành phần mới quyết định khả năng mở rộng và mức độ phụ thuộc.
+
 ## Tài liệu tham khảo
 
 - **[1]** Bjarne Stroustrup và Herb Sutter (biên tập). *C++ Core Guidelines*. 2015–nay. [Standard C++ Foundation](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c-hier-class-hierarchies-oop).
@@ -312,3 +381,4 @@ Lớp điều phối phải quản lý danh sách thành phần, thứ tự th�
 - **[5]** Barbara H. Liskov và Jeannette M. Wing. *A Behavioral Notion of Subtyping*. ACM TOPLAS, 16(6), 1994, tr. 1811–1841. [PDF](https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf).
 - **[6]** Refactoring.Guru. *Strategy*. Không ghi năm. [Bài viết Strategy](https://refactoring.guru/design-patterns/strategy).
 - **[7]** Refactoring.Guru. *Decorator*. Không ghi năm. [Bài viết Decorator](https://refactoring.guru/design-patterns/decorator).
+- **[8]** Robert C. Martin. *Design Principles and Design Patterns*. 2000. [Object Mentor](https://objectmentor.com/resources/articles/Principles_and_Patterns.pdf).
