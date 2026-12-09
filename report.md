@@ -73,6 +73,104 @@ Nguyên tắc này giúp hạn chế phụ thuộc vào chi tiết của lớp c
 
 Kế thừa công khai phù hợp khi có quan hệ IS-A, các kiểu con giữ cam kết hành vi của kiểu cơ sở và mã gọi cần xử lý chúng qua giao diện chung. [1, C.120 và C.129] [5]
 
+## Phần 2 – Ví dụ thực tế
+
+### 1. Hệ thống thanh toán
+
+#### Bối cảnh của bài toán là gì?
+
+Một cửa hàng hỗ trợ thanh toán bằng thẻ ngân hàng, tiền mặt và mã QR. Khách hàng có thể đổi phương thức thanh toán trước khi xác nhận mà không phải tạo lại giao dịch.
+
+#### Thiết kế bằng kế thừa như thế nào?
+
+Lớp cơ sở `Checkout` lưu số tiền và cung cấp hàm `pay()`. Ba lớp dẫn xuất `CardCheckout`, `CashCheckout` và `QRCheckout` ghi đè hàm `process()` để xử lý từng phương thức.
+
+#### Thiết kế kế thừa có hạn chế gì?
+
+Phương thức thanh toán gắn với kiểu của đối tượng `Checkout`. Muốn đổi từ thẻ sang QR, cần thay thế đối tượng bằng một `QRCheckout` và chuyển các thông tin giao dịch cần giữ lại.
+
+#### Thiết kế bằng composition như thế nào?
+
+Lớp `Checkout` chứa con trỏ `PaymentMethod*`. Các lớp `Card`, `Cash` và `QRPayment` thực hiện giao diện `PaymentMethod`. Hàm `pay()` ủy quyền việc thanh toán cho thành phần hiện tại, còn `setMethod()` thay thế thành phần đó. Đây là cách áp dụng mẫu Strategy. [6]
+
+#### Thiết kế nào phù hợp hơn?
+
+Composition phù hợp hơn khi khách hàng cần thay đổi phương thức thanh toán trong vòng đời của cùng một giao dịch. Có thể bổ sung phương thức mới mà không sửa lớp `Checkout`. Kế thừa vẫn phù hợp nếu mỗi đối tượng chỉ xử lý một phương thức cố định.
+
+#### Mã nguồn minh họa
+
+[payment_demo.cpp](https://github.com/KangNguyenn/composition-over-inheritance/blob/9653d26a4dbb028190804de27e4e71a6438f08ff/src/examples/payment_demo.cpp) (C++17). Chương trình mô phỏng ba phương thức thanh toán bằng console, không thực hiện giao dịch thật.
+
+```cpp
+// Inheritance
+inheritance::CardCheckout card(150000);
+inheritance::CashCheckout cash(150000);
+inheritance::QRCheckout qr(150000);
+card.pay();
+cash.pay();
+qr.pay();
+
+// Composition
+composition::Checkout checkout(150000, new composition::Card());
+checkout.pay();
+checkout.setMethod(new composition::Cash());
+checkout.pay();
+checkout.setMethod(new composition::QRPayment());
+checkout.pay();
+```
+
+Thiết kế kế thừa sử dụng ba đối tượng riêng biệt. Thiết kế composition sử dụng cùng một đối tượng `checkout` với ba thành phần lần lượt được thay thế. `Checkout` sở hữu thành phần, giải phóng thành phần cũ khi thay thế và giải phóng thành phần còn lại trong destructor.
+
+#### Kết quả thực thi
+
+Chưa chạy chương trình để ghi nhận kết quả thực tế.
+
+<!-- Sau khi biên dịch và chạy payment_demo.cpp, chèn nguyên văn console output có họ tên và MSSV tại đây. -->
+
+### 2. Ứng dụng tìm đường
+
+#### Bối cảnh của bài toán là gì?
+
+Ứng dụng bản đồ hỗ trợ tìm đường bằng ô tô, đi bộ và phương tiện công cộng. Mỗi phương thức có thuật toán tìm đường riêng. Tình huống dựa trên ví dụ ứng dụng bản đồ trong tài liệu Strategy. [6, mục “Problem”]
+
+#### Thiết kế bằng kế thừa như thế nào?
+
+Lớp cơ sở `Navigator` cung cấp các chức năng điều hướng chung. Các lớp `CarNavigator`, `WalkingNavigator` và `TransitNavigator` ghi đè hàm `buildRoute()` để tìm đường tương ứng với từng phương tiện.
+
+#### Thiết kế kế thừa có hạn chế gì?
+
+Thuật toán tìm đường gắn với lớp dẫn xuất. Khi người dùng thay đổi phương tiện, hệ thống cần thay đối tượng điều hướng hoặc bổ sung cơ chế thay đổi hành vi.
+
+#### Thiết kế bằng composition như thế nào?
+
+Lớp `Navigator` chứa một đối tượng qua giao diện `RouteStrategy`. Các lớp `CarStrategy`, `WalkingStrategy` và `TransitStrategy` cài đặt thuật toán riêng. `Navigator` gọi `buildRoute()` của chiến lược hiện tại và có thể thay đổi chiến lược khi người dùng chọn phương tiện khác. [6, mục “Solution”]
+
+#### Thiết kế nào phù hợp hơn?
+
+Composition phù hợp hơn khi ứng dụng cần thay đổi thuật toán trong lúc chạy. Việc tách thuật toán khỏi lớp điều hướng cũng cho phép phát triển và kiểm thử từng thuật toán độc lập, đổi lại cần thêm giao diện và cơ chế lựa chọn chiến lược.
+
+### 3. Xử lý tệp trong ứng dụng LAN Chat
+
+#### Bối cảnh của bài toán là gì?
+
+Giả sử ứng dụng LAN Chat cần mở rộng chức năng truyền tệp với ba tùy chọn: nén dữ liệu, mã hóa và tính checksum để phát hiện lỗi dữ liệu. Các tùy chọn có thể bật hoặc tắt độc lập. Đây là tình huống mở rộng giả định, không phải chức năng đã được triển khai trong ứng dụng.
+
+#### Thiết kế bằng kế thừa như thế nào?
+
+Lớp cơ sở `FileSender` cung cấp chức năng gửi tệp. Các lớp như `CompressedSender`, `EncryptedSender` và `CompressedEncryptedSender` bổ sung các tổ hợp chức năng bằng cách ghi đè hành vi gửi.
+
+#### Thiết kế kế thừa có hạn chế gì?
+
+Nếu mỗi tổ hợp tính năng tương ứng với một lớp, ba tùy chọn cần tám biến thể, kể cả gửi tệp thông thường. Với n tùy chọn độc lập, số biến thể có thể tăng tới 2ⁿ. Việc bổ sung chức năng mới làm tăng số lớp tổ hợp cần xây dựng và bảo trì.
+
+#### Thiết kế bằng composition như thế nào?
+
+Lớp `FileSender` chứa danh sách các đối tượng `FileProcessor`. Các lớp `Compressor`, `Encryptor` và `ChecksumProcessor` đảm nhiệm từng bước xử lý. `FileSender` lần lượt gọi các thành phần đã được cấu hình trước khi gửi dữ liệu. Chẳng hạn, có thể nén, mã hóa rồi tính checksum trên dữ liệu sẽ gửi.
+
+#### Thiết kế nào phù hợp hơn?
+
+Composition cho phép xây dựng các chức năng riêng biệt và lắp ghép theo nhu cầu thay vì tạo lớp cho từng tổ hợp. Tuy nhiên, hệ thống phải quản lý thứ tự xử lý, định dạng dữ liệu và cấu hình tương ứng ở phía nhận. Cách tổ chức này vận dụng nguyên tắc kết hợp hành vi được trình bày trong [1, C.120] và [7, mục “Solution”], nhưng không phải mẫu Decorator hoàn chỉnh.
+
 ## Tài liệu tham khảo
 
 - **[1]** Bjarne Stroustrup và Herb Sutter (biên tập). *C++ Core Guidelines*. 2015–nay. [Standard C++ Foundation](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c-hier-class-hierarchies-oop).
@@ -81,3 +179,4 @@ Kế thừa công khai phù hợp khi có quan hệ IS-A, các kiểu con giữ 
 - **[4]** Leonid Mikhajlov và Emil Sekerinski. *A Study of the Fragile Base Class Problem*. ECOOP, 1998. [McMaster University](https://experts.mcmaster.ca/scholarly-works/1406792).
 - **[5]** Barbara H. Liskov và Jeannette M. Wing. *A Behavioral Notion of Subtyping*. ACM TOPLAS, 16(6), 1994, tr. 1811–1841. [PDF](https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf).
 - **[6]** Refactoring.Guru. *Strategy*. Không ghi năm. [Bài viết Strategy](https://refactoring.guru/design-patterns/strategy).
+- **[7]** Refactoring.Guru. *Decorator*. Không ghi năm. [Bài viết Decorator](https://refactoring.guru/design-patterns/decorator).
