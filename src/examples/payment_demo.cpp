@@ -100,6 +100,6 @@ int main(int argc, char* argv[]) {
     checkout.pay();
     checkout.setMethod(new composition::Cash());
     checkout.pay();
-    checkout.setMethod(new composition::QRPayment>());
+    checkout.setMethod(new composition::QRPayment());
     checkout.pay();
 }
