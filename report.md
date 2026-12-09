@@ -123,9 +123,20 @@ Thiết kế kế thừa sử dụng ba đối tượng riêng biệt. Thiết k
 
 #### Kết quả thực thi
 
-Chưa chạy chương trình để ghi nhận kết quả thực tế.
+Chương trình được biên dịch bằng `g++ -std=c++17 -Wall -Wextra -Wpedantic` và chạy thành công. Kết quả console:
 
-<!-- Sau khi biên dịch và chạy payment_demo.cpp, chèn nguyên văn console output có họ tên và MSSV tại đây. -->
+```text
+Name: Nguyễn Minh Bão Khang
+Student ID: 25120350
+[Inheritance - three independent checkout objects]
+Card: 150000 VND
+Cash: 150000 VND
+QR Payment: 150000 VND
+[Composition - same checkout, different method]
+Card: 150000 VND
+Cash: 150000 VND
+QR Payment: 150000 VND
+```
 
 ### 2. Ứng dụng tìm đường
 

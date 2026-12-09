@@ -77,8 +77,8 @@
 {\large Báo cáo nghiên cứu\par}
 \vfill
 \begin{tabular}{@{}ll@{}}
-  \textbf{Họ và tên} & \rule{7cm}{0.4pt}\\[0.6cm]
-  \textbf{Mã số sinh viên} & \rule{7cm}{0.4pt}\\[0.6cm]
+  \textbf{Họ và tên} & Nguyễn Minh Bão Khang\\[0.6cm]
+  \textbf{Mã số sinh viên} & 25120350\\[0.6cm]
   \textbf{Ngôn ngữ minh họa} & C++17\\[0.6cm]
   \textbf{Ngày nộp} & \rule{7cm}{0.4pt}
 \end{tabular}
@@ -92,19 +92,49 @@
 \pagenumbering{arabic}
 
 % Keep the reference numbering aligned with the existing reading list.
-\nocite{cppcoreguidelines,cppreference-derived,fowler2018delegate,mikhajlov1998fragile,liskov1994subtyping,refactoringguru-strategy}
+\nocite{cppcoreguidelines,cppreference-derived,fowler2018delegate,mikhajlov1998fragile,liskov1994subtyping,refactoringguru-strategy,refactoringguru-decorator}
 
 \section{Khái niệm cơ bản}
 
 \subsection{Kế thừa (Inheritance)}
 
-Kế thừa cho phép định nghĩa lớp dẫn xuất từ một lớp cơ sở. Trong C++, kế thừa công khai cho phép dùng đối tượng lớp dẫn xuất qua con trỏ hoặc tham chiếu kiểu cơ sở. Khi gọi hàm ảo, chương trình chọn phần cài đặt theo kiểu thực tế của đối tượng. Nhờ đó, nhiều kiểu có thể dùng chung một giao diện. Nếu lớp cơ sở có sẵn phần cài đặt phù hợp, các lớp dẫn xuất cũng có thể dùng lại phần đó.~\cites[C.121 và C.129]{cppcoreguidelines}{cppreference-derived}
+\subsubsection{Kế thừa là gì?}
 
-Quan hệ \textbf{IS-A} đòi hỏi lớp dẫn xuất giữ các cam kết hành vi của lớp cơ sở. Trong ví dụ của cppreference, \texttt{ColorMenu} kế thừa \texttt{Menu} nhưng phải giữ số màu bằng số mục. Thao tác \texttt{push\_back} thừa hưởng có thể thêm mục mà không thêm màu, làm mất tính nhất quán. Ví dụ này cho thấy một quan hệ hợp lệ về cú pháp vẫn có thể sai về hành vi. Kế thừa phần cài đặt còn khiến thay đổi ở lớp cơ sở có thể làm hỏng lớp dẫn xuất.~\cite{cppreference-derived,mikhajlov1998fragile,liskov1994subtyping}
+Kế thừa là cơ chế định nghĩa lớp dẫn xuất từ lớp cơ sở. Lớp dẫn xuất tiếp nhận giao diện hoặc phần cài đặt của lớp cơ sở và có thể bổ sung hành vi hay ghi đè hàm ảo. \cite[C.129]{cppcoreguidelines} \cite{cppreference-derived}
+
+\subsubsection{Kế thừa giải quyết vấn đề gì?}
+
+Kế thừa công khai cho phép mã xử lý nhiều kiểu cụ thể qua cùng một kiểu cơ sở. Khi gọi hàm ảo qua tham chiếu hoặc con trỏ kiểu cơ sở, C++ chọn phần cài đặt theo kiểu thực tế của đối tượng. \cite[C.121]{cppcoreguidelines} \cite{cppreference-derived}
+
+\subsubsection{Ưu điểm của kế thừa là gì?}
+
+Kế thừa giao diện cho phép thêm kiểu con mà mã sử dụng giao diện chung vẫn hoạt động. Kế thừa phần cài đặt cho phép các lớp dẫn xuất dùng lại hành vi chung. \cite[C.129]{cppcoreguidelines}
+
+\subsubsection{Nhược điểm của kế thừa là gì?}
+
+Lớp dẫn xuất có thể phụ thuộc vào dữ liệu hoặc cách lớp cơ sở thực hiện công việc. Thay đổi phần cài đặt của lớp cơ sở có thể ảnh hưởng đến lớp dẫn xuất dù chữ ký các hàm vẫn giữ nguyên. \cite[C.133]{cppcoreguidelines} \cite{mikhajlov1998fragile}
+
+\subsubsection{Quan hệ IS-A là gì?}
+
+IS-A nghĩa là lớp dẫn xuất là một kiểu con của lớp cơ sở. Lớp dẫn xuất có thể thay thế lớp cơ sở ở nơi sử dụng kiểu cơ sở và vẫn giữ các cam kết hành vi mà mã gọi dựa vào. \cite{cppreference-derived} \cite{liskov1994subtyping}
 
 \subsection{Kết hợp đối tượng (Composition)}
 
-Composition xây dựng một đối tượng bằng cách kết hợp các đối tượng thành phần và giao việc cho chúng. Trong ví dụ của Fowler, thiết kế ban đầu cho \texttt{Stack} kế thừa \texttt{List}. Sau khi tái cấu trúc, \texttt{Stack} \textbf{có một} \texttt{List} để lưu trữ dữ liệu. Quan hệ \textbf{HAS-A} này cho phép \texttt{Stack} dùng lại phần lưu trữ qua các lời gọi đến \texttt{List} và tự quyết định những thao tác nào được công khai.~\cites[C.120]{cppcoreguidelines}{fowler2018delegate}
+\subsubsection{Composition là gì?}
+
+Composition là cách xây dựng một đối tượng từ các đối tượng thành phần. Đối tượng chính giao những công việc cụ thể cho các thành phần qua giao diện của chúng. \cite[C.120]{cppcoreguidelines} \cite{fowler2018delegate}
+
+\subsubsection{Composition khác kế thừa thế nào?}
+
+Kế thừa thiết lập quan hệ giữa lớp cơ sở và lớp dẫn xuất. Composition thiết lập quan hệ giữa đối tượng sử dụng và đối tượng thành phần. \cite[C.120 và C.129]{cppcoreguidelines} \cite{fowler2018delegate}
+
+\subsubsection{Quan hệ HAS-A là gì?}
+
+HAS-A nghĩa là một đối tượng có một đối tượng khác làm thành phần. Thành phần đảm nhiệm một phần công việc của đối tượng chứa. \cite[C.120]{cppcoreguidelines} \cite{fowler2018delegate}
+
+\subsubsection{Composition hỗ trợ tái sử dụng mã thế nào?}
+
+Nhiều lớp có thể dùng chung phần cài đặt của một thành phần bằng cách gọi các thao tác mà thành phần cung cấp. Các lớp đó có thể thuộc những hệ phân cấp khác nhau. \cite[C.120]{cppcoreguidelines} \cite{fowler2018delegate}
 
 \subsection{So sánh composition và kế thừa}
 
@@ -119,26 +149,142 @@ Composition xây dựng một đối tượng bằng cách kết hợp các đ�
 \endhead
 \bottomrule
 \endlastfoot
-Tái sử dụng mã & Lớp dẫn xuất dùng trực tiếp phần cài đặt chung của lớp cơ sở. & Nhiều lớp có thể dùng chung thành phần qua giao diện của nó. \\
-Mức độ phụ thuộc & Lớp dẫn xuất phụ thuộc vào cam kết của lớp cơ sở và có thể phụ thuộc vào chi tiết như thứ tự gọi hàm ảo. & Lớp chứa phụ thuộc vào giao diện và hành vi của thành phần mà nó sử dụng. \\
-Tính linh hoạt & Có thể chọn một đối tượng thuộc lớp dẫn xuất khác lúc chạy. Hệ phân cấp của mỗi kiểu vẫn cố định. & Có thể thay thành phần trên cùng đối tượng nếu thiết kế hỗ trợ việc thay thế. \\
-Khả năng mở rộng & Thêm lớp dẫn xuất để mở rộng qua giao diện chung. Mô hình một lớp cho mỗi tổ hợp tính năng dễ làm tăng số lớp. & Bổ sung và kết hợp các thành phần độc lập. Mã cấu hình phải lắp ghép chúng. \\
-Khả năng bảo trì & Sửa phần cài đặt chung có thể sửa lỗi cho nhiều lớp. Thay đổi ở lớp cơ sở cũng có thể ảnh hưởng đến nhiều lớp dẫn xuất. & Thay đổi có thể giới hạn trong thành phần nếu giao diện và hành vi cam kết được giữ nguyên. Qua nhiều lớp ủy quyền, luồng xử lý khó theo dõi hơn. \\
-Kiểm thử & Có thể áp dụng cùng bộ kiểm thử cam kết hành vi cho các lớp dẫn xuất. Khi chúng phụ thuộc vào phần cài đặt chung, cần kiểm thử cả tương tác với lớp cơ sở. & Có thể kiểm thử riêng thành phần và truyền thành phần giả nếu thiết kế cho phép. Kiểm thử tích hợp xác nhận các phần phối hợp đúng. \\
+Tái sử dụng mã & Lớp dẫn xuất dùng lại phần cài đặt của lớp cơ sở. & Các lớp khác nhau dùng lại phần cài đặt qua giao diện của thành phần. \\
+Mức độ phụ thuộc & Lớp dẫn xuất phụ thuộc vào cam kết của lớp cơ sở và có thể dựa vào chi tiết cài đặt. & Lớp sử dụng phụ thuộc vào giao diện và cam kết hành vi của thành phần. \\
+Tính linh hoạt & Có thể chọn giữa các kiểu dẫn xuất lúc chạy. Lớp cơ sở của mỗi kiểu được xác định khi khai báo. & Có thể đổi hành vi bằng cách thay thành phần nếu thiết kế hỗ trợ thay thế. \\
+Khả năng mở rộng & Có thể thêm kiểu con qua giao diện chung. Tạo một kiểu con cho mỗi tổ hợp hành vi dễ làm tăng số lớp. & Có thể thêm và phối hợp các thành phần độc lập. Mã cấu hình chịu trách nhiệm lắp ghép chúng. \\
+Khả năng bảo trì & Sửa phần cài đặt chung có thể sửa lỗi cho nhiều lớp. Thay đổi ở lớp cơ sở cũng có thể ảnh hưởng đến nhiều lớp dẫn xuất. & Thay đổi có thể giới hạn trong thành phần nếu cam kết hành vi được giữ. Nhiều lớp ủy quyền có thể làm luồng xử lý khó theo dõi. \\
+Kiểm thử & Có thể dùng chung bộ kiểm thử cam kết hành vi cho các kiểu con. Cần kiểm thử tương tác nếu hành vi phụ thuộc vào cả lớp cơ sở và lớp dẫn xuất. & Có thể kiểm thử riêng thành phần và truyền thành phần giả nếu thiết kế cho phép. Kiểm thử tích hợp xác nhận các phần phối hợp đúng. \\
 \end{longtable}
 
-Bảng tổng hợp các nhận xét về hệ phân cấp, khả năng thay thế kiểu, sự phụ thuộc vào lớp cơ sở và khả năng đổi thành phần.~\cite{cppcoreguidelines,mikhajlov1998fragile,liskov1994subtyping,refactoringguru-strategy}
+Nguồn đối chiếu: \cite{cppcoreguidelines,mikhajlov1998fragile,liskov1994subtyping,refactoringguru-strategy}.
 
 \subsection{Nguyên tắc ưu tiên composition hơn kế thừa}
 
-Nếu một lớp chỉ cần dùng chức năng của lớp khác, hãy ưu tiên dùng thành phần và ủy quyền. Cách này giảm phụ thuộc vào phần cài đặt của lớp cơ sở và tránh tạo lớp con cho mỗi tổ hợp hành vi. Trong ví dụ Strategy về ứng dụng chỉ đường, ứng dụng giao việc tìm đường cho thuật toán phù hợp và có thể đổi thuật toán theo lựa chọn của người dùng.~\cites[C.120]{cppcoreguidelines}{mikhajlov1998fragile}{refactoringguru-strategy}
+\subsubsection{Nguyên tắc này có nghĩa gì?}
 
-Kế thừa công khai phù hợp khi các kiểu có quan hệ IS-A và mã gọi cần xử lý chúng qua giao diện chung. C++ Core Guidelines minh họa điều này bằng hệ phân cấp \texttt{PushButton} → \texttt{AbstractButton} → \texttt{DrawableUIElement}. Quyết định thiết kế phụ thuộc vào việc cần biểu diễn một \textbf{kiểu con} hay cần dùng một \textbf{thành phần}.~\cites[C.120 và C.129]{cppcoreguidelines}{liskov1994subtyping}
+Ưu tiên dùng thành phần khi một lớp chỉ cần sử dụng chức năng của lớp khác hoặc khi hành vi cần thay đổi độc lập. \cite[C.120 và C.129]{cppcoreguidelines} \cite{fowler2018delegate} \cite{refactoringguru-strategy}
+
+\subsubsection{Vì sao nên ưu tiên composition?}
+
+Một lớp có thể giao việc cho thành phần qua giao diện của nó. Nếu các thành phần có cùng cam kết hành vi, lớp sử dụng có thể đổi cách thực hiện bằng cách thay thành phần. \cite[C.120]{cppcoreguidelines} \cite{fowler2018delegate} \cite{refactoringguru-strategy}
+
+\subsubsection{Nguyên tắc này giúp tránh những vấn đề nào?}
+
+Nguyên tắc này giúp hạn chế phụ thuộc vào chi tiết của lớp cơ sở, giảm nguy cơ thay đổi ở lớp cơ sở làm hỏng lớp dẫn xuất và tránh tạo một lớp con cho mỗi tổ hợp hành vi. \cite[C.120]{cppcoreguidelines} \cite{mikhajlov1998fragile} \cite{refactoringguru-strategy}
+
+\subsubsection{Khi nào nên dùng kế thừa?}
+
+Kế thừa công khai phù hợp khi có quan hệ IS-A, các kiểu con giữ cam kết hành vi của kiểu cơ sở và mã gọi cần xử lý chúng qua giao diện chung. \cite[C.120 và C.129]{cppcoreguidelines} \cite{liskov1994subtyping}
 
 \section{Ví dụ thực tế}
-\subsection{Ví dụ 1}
-\subsection{Ví dụ 2}
-\subsection{Ví dụ 3}
+
+\subsection{Hệ thống thanh toán}
+
+\subsubsection{Bối cảnh của bài toán là gì?}
+
+Một cửa hàng hỗ trợ thanh toán bằng thẻ ngân hàng, tiền mặt và mã QR. Khách hàng có thể đổi phương thức thanh toán trước khi xác nhận mà không phải tạo lại giao dịch.
+
+\subsubsection{Thiết kế bằng kế thừa như thế nào?}
+
+Lớp cơ sở \texttt{Checkout} lưu số tiền và cung cấp hàm \texttt{pay()}. Ba lớp dẫn xuất \texttt{CardCheckout}, \texttt{CashCheckout} và \texttt{QRCheckout} ghi đè hàm \texttt{process()} để xử lý từng phương thức.
+
+\subsubsection{Thiết kế kế thừa có hạn chế gì?}
+
+Phương thức thanh toán gắn với kiểu của đối tượng \texttt{Checkout}. Muốn đổi từ thẻ sang QR, cần thay thế đối tượng bằng một \texttt{QRCheckout} và chuyển các thông tin giao dịch cần giữ lại.
+
+\subsubsection{Thiết kế bằng composition như thế nào?}
+
+Lớp \texttt{Checkout} chứa con trỏ \texttt{PaymentMethod*}. Các lớp \texttt{Card}, \texttt{Cash} và \texttt{QRPayment} thực hiện giao diện \texttt{PaymentMethod}. Hàm \texttt{pay()} ủy quyền việc thanh toán cho thành phần hiện tại, còn \texttt{setMethod()} thay thế thành phần đó. Đây là cách áp dụng mẫu Strategy. \cite{refactoringguru-strategy}
+
+\subsubsection{Thiết kế nào phù hợp hơn?}
+
+Composition phù hợp hơn khi khách hàng cần thay đổi phương thức thanh toán trong vòng đời của cùng một giao dịch. Có thể bổ sung phương thức mới mà không sửa lớp \texttt{Checkout}. Kế thừa vẫn phù hợp nếu mỗi đối tượng chỉ xử lý một phương thức cố định.
+
+\subsubsection{Mã nguồn minh họa}
+
+\href{https://github.com/KangNguyenn/composition-over-inheritance/blob/9653d26a4dbb028190804de27e4e71a6438f08ff/src/examples/payment_demo.cpp}{payment\_demo.cpp} (C++17). Chương trình mô phỏng ba phương thức thanh toán bằng console, không thực hiện giao dịch thật.
+
+\begin{lstlisting}[caption={Minh họa cách sử dụng hai thiết kế}]
+// Inheritance
+inheritance::CardCheckout card(150000);
+inheritance::CashCheckout cash(150000);
+inheritance::QRCheckout qr(150000);
+card.pay();
+cash.pay();
+qr.pay();
+
+// Composition
+composition::Checkout checkout(150000, new composition::Card());
+checkout.pay();
+checkout.setMethod(new composition::Cash());
+checkout.pay();
+checkout.setMethod(new composition::QRPayment());
+checkout.pay();
+\end{lstlisting}
+
+Thiết kế kế thừa sử dụng ba đối tượng riêng biệt. Thiết kế composition sử dụng cùng một đối tượng \texttt{checkout} với ba thành phần lần lượt được thay thế. \texttt{Checkout} sở hữu thành phần, giải phóng thành phần cũ khi thay thế và giải phóng thành phần còn lại trong destructor.
+
+\subsubsection{Kết quả thực thi}
+
+Chương trình được biên dịch bằng \texttt{g++ -std=c++17 -Wall -Wextra -Wpedantic} và chạy thành công. Kết quả console:
+
+\begin{verbatim}
+Name: Nguyễn Minh Bão Khang
+Student ID: 25120350
+[Inheritance - three independent checkout objects]
+Card: 150000 VND
+Cash: 150000 VND
+QR Payment: 150000 VND
+[Composition - same checkout, different method]
+Card: 150000 VND
+Cash: 150000 VND
+QR Payment: 150000 VND
+\end{verbatim}
+
+\subsection{Ứng dụng tìm đường}
+
+\subsubsection{Bối cảnh của bài toán là gì?}
+
+Ứng dụng bản đồ hỗ trợ tìm đường bằng ô tô, đi bộ và phương tiện công cộng. Mỗi phương thức có thuật toán tìm đường riêng. Tình huống dựa trên ví dụ ứng dụng bản đồ trong tài liệu Strategy. \cite[mục “Problem”]{refactoringguru-strategy}
+
+\subsubsection{Thiết kế bằng kế thừa như thế nào?}
+
+Lớp cơ sở \texttt{Navigator} cung cấp các chức năng điều hướng chung. Các lớp \texttt{CarNavigator}, \texttt{WalkingNavigator} và \texttt{TransitNavigator} ghi đè hàm \texttt{buildRoute()} để tìm đường tương ứng với từng phương tiện.
+
+\subsubsection{Thiết kế kế thừa có hạn chế gì?}
+
+Thuật toán tìm đường gắn với lớp dẫn xuất. Khi người dùng thay đổi phương tiện, hệ thống cần thay đối tượng điều hướng hoặc bổ sung cơ chế thay đổi hành vi.
+
+\subsubsection{Thiết kế bằng composition như thế nào?}
+
+Lớp \texttt{Navigator} chứa một đối tượng qua giao diện \texttt{RouteStrategy}. Các lớp \texttt{CarStrategy}, \texttt{WalkingStrategy} và \texttt{TransitStrategy} cài đặt thuật toán riêng. \texttt{Navigator} gọi \texttt{buildRoute()} của chiến lược hiện tại và có thể thay đổi chiến lược khi người dùng chọn phương tiện khác. \cite[mục “Solution”]{refactoringguru-strategy}
+
+\subsubsection{Thiết kế nào phù hợp hơn?}
+
+Composition phù hợp hơn khi ứng dụng cần thay đổi thuật toán trong lúc chạy. Việc tách thuật toán khỏi lớp điều hướng cũng cho phép phát triển và kiểm thử từng thuật toán độc lập, đổi lại cần thêm giao diện và cơ chế lựa chọn chiến lược.
+
+\subsection{Xử lý tệp trong ứng dụng LAN Chat}
+
+\subsubsection{Bối cảnh của bài toán là gì?}
+
+Giả sử ứng dụng LAN Chat cần mở rộng chức năng truyền tệp với ba tùy chọn: nén dữ liệu, mã hóa và tính checksum để phát hiện lỗi dữ liệu. Các tùy chọn có thể bật hoặc tắt độc lập. Đây là tình huống mở rộng giả định, không phải chức năng đã được triển khai trong ứng dụng.
+
+\subsubsection{Thiết kế bằng kế thừa như thế nào?}
+
+Lớp cơ sở \texttt{FileSender} cung cấp chức năng gửi tệp. Các lớp như \texttt{CompressedSender}, \texttt{EncryptedSender} và \texttt{CompressedEncryptedSender} bổ sung các tổ hợp chức năng bằng cách ghi đè hành vi gửi.
+
+\subsubsection{Thiết kế kế thừa có hạn chế gì?}
+
+Nếu mỗi tổ hợp tính năng tương ứng với một lớp, ba tùy chọn cần tám biến thể, kể cả gửi tệp thông thường. Với n tùy chọn độc lập, số biến thể có thể tăng tới \(2^n\). Việc bổ sung chức năng mới làm tăng số lớp tổ hợp cần xây dựng và bảo trì.
+
+\subsubsection{Thiết kế bằng composition như thế nào?}
+
+Lớp \texttt{FileSender} chứa danh sách các đối tượng \texttt{FileProcessor}. Các lớp \texttt{Compressor}, \texttt{Encryptor} và \texttt{ChecksumProcessor} đảm nhiệm từng bước xử lý. \texttt{FileSender} lần lượt gọi các thành phần đã được cấu hình trước khi gửi dữ liệu. Chẳng hạn, có thể nén, mã hóa rồi tính checksum trên dữ liệu sẽ gửi.
+
+\subsubsection{Thiết kế nào phù hợp hơn?}
+
+Composition cho phép xây dựng các chức năng riêng biệt và lắp ghép theo nhu cầu thay vì tạo lớp cho từng tổ hợp. Tuy nhiên, hệ thống phải quản lý thứ tự xử lý, định dạng dữ liệu và cấu hình tương ứng ở phía nhận. Cách tổ chức này vận dụng nguyên tắc kết hợp hành vi được trình bày trong \cite[C.120]{cppcoreguidelines} và \cite[mục “Solution”]{refactoringguru-decorator}, nhưng không phải mẫu Decorator hoàn chỉnh.
 
 \section{Vấn đề thiết kế và tái cấu trúc}
 \subsection{Các vấn đề thiết kế}
