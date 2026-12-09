@@ -372,6 +372,18 @@ PaymentMethod* method;  // Phuong an B
 
 Phương án B phù hợp hơn khi cần nhiều phương thức thanh toán: `Checkout` phụ thuộc vào giao diện `PaymentMethod`, còn `Card`, `Cash` và `QRPayment` thực hiện giao diện đó. Phương án A cũng sử dụng composition nhưng phụ thuộc trực tiếp vào lớp `Card`. Như vậy, composition tự nó không bảo đảm OCP và DIP; cách thiết kế giao diện và lựa chọn thành phần mới quyết định khả năng mở rộng và mức độ phụ thuộc.
 
+## Phần 5 – Kết luận cá nhân
+
+Trước đây em cứ nghĩ OOP chỉ là đưa biến của lớp cha vào `protected` và các method vào `public` thì đã đạt yêu cầu. Nhưng sau bài nghiên cứu này, em đã học được nhiều hơn về Composition và Inheritance, và nhận ra OOP thực sự thú vị và rất có chiều sâu về mặt thiết kế hệ thống, phần mềm. Không có một quy tắc chung cứng nhắc nào đúng 100% giữa việc chọn Composition hay Inheritance vì giữa chúng là một bài toán của sự đánh đổi.
+
+Một trong những bài học quan trọng nhất em rút ra được sau bài nghiên cứu này là: Không phải lúc nào Composition cũng luôn tốt hơn. Khi các đối tượng có quan hệ IS-A rõ ràng và cần được xử lý thông qua một giao diện chung, chẳng hạn gom các đối tượng `Shape` khác nhau vào một `std::vector`, Inheritance trở thành lựa chọn đơn giản và tự nhiên hơn, trong khi nếu cố dùng Composition, `Circle` và `Square` là hai kiểu dữ liệu hoàn toàn tách biệt, không thể nhét chung vào một `std::vector` một cách đơn giản như trên được.
+
+Tuy không có một quy tắc toán học cụ thể để quyết định dùng Inheritance hay không, ta vẫn có thể nhận ra những "red flag" cho thấy thiết kế Kế thừa là không phù hợp. Một trong số đó là việc áp dụng Kế thừa chỉ để mượn tạm hàm, vốn sai bản chất IS-A. Một ví dụ là cho class `ShoppingCart` kế thừa `std::vector<Product>` để mượn các hàm như `push_back` hay `size` của `std::vector`, trong khi `ShoppingCart` về bản chất không phải là mảng động.
+
+Nguyên tắc của em là Composition sẽ thường là lựa chọn đầu tiên, chỉ dùng Inheritance khi thực sự có một mối quan hệ IS-A chặt chẽ và không lựa chọn Inheritance chỉ để tiết kiệm vài dòng code.
+
+Trong quá trình nghiên cứu, em đã chỉnh sửa code trực tiếp trên GitHub mà không pull về để edit trên IDE hay gửi cho AI kiểm tra. Và cái kết là xuất hiện nhiều syntax error do chưa biên dịch và kiểm tra chương trình trước khi commit.
+
 ## Tài liệu tham khảo
 
 - **[1]** Bjarne Stroustrup và Herb Sutter (biên tập). *C++ Core Guidelines*. 2015–nay. [Standard C++ Foundation](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c-hier-class-hierarchies-oop).

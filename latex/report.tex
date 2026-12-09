@@ -484,6 +484,16 @@ Phương án B phù hợp hơn khi cần nhiều phương thức thanh toán: \t
 
 \section{Kết luận cá nhân}
 
+Trước đây em cứ nghĩ OOP chỉ là đưa biến của lớp cha vào \texttt{protected} và các method vào \texttt{public} thì đã đạt yêu cầu. Nhưng sau bài nghiên cứu này, em đã học được nhiều hơn về Composition và Inheritance, và nhận ra OOP thực sự thú vị và rất có chiều sâu về mặt thiết kế hệ thống, phần mềm. Không có một quy tắc chung cứng nhắc nào đúng 100\% giữa việc chọn Composition hay Inheritance vì giữa chúng là một bài toán của sự đánh đổi.
+
+Một trong những bài học quan trọng nhất em rút ra được sau bài nghiên cứu này là: Không phải lúc nào Composition cũng luôn tốt hơn. Khi các đối tượng có quan hệ IS-A rõ ràng và cần được xử lý thông qua một giao diện chung, chẳng hạn gom các đối tượng \texttt{Shape} khác nhau vào một \texttt{std::vector}, Inheritance trở thành lựa chọn đơn giản và tự nhiên hơn, trong khi nếu cố dùng Composition, \texttt{Circle} và \texttt{Square} là hai kiểu dữ liệu hoàn toàn tách biệt, không thể nhét chung vào một \texttt{std::vector} một cách đơn giản như trên được.
+
+Tuy không có một quy tắc toán học cụ thể để quyết định dùng Inheritance hay không, ta vẫn có thể nhận ra những "red flag" cho thấy thiết kế Kế thừa là không phù hợp. Một trong số đó là việc áp dụng Kế thừa chỉ để mượn tạm hàm, vốn sai bản chất IS-A. Một ví dụ là cho class \texttt{ShoppingCart} kế thừa \texttt{std::vector\textless{}Product\textgreater{}} để mượn các hàm như \texttt{push\_back} hay \texttt{size} của \texttt{std::vector}, trong khi \texttt{ShoppingCart} về bản chất không phải là mảng động.
+
+Nguyên tắc của em là Composition sẽ thường là lựa chọn đầu tiên, chỉ dùng Inheritance khi thực sự có một mối quan hệ IS-A chặt chẽ và không lựa chọn Inheritance chỉ để tiết kiệm vài dòng code.
+
+Trong quá trình nghiên cứu, em đã chỉnh sửa code trực tiếp trên GitHub mà không pull về để edit trên IDE hay gửi cho AI kiểm tra. Và cái kết là xuất hiện nhiều syntax error do chưa biên dịch và kiểm tra chương trình trước khi commit.
+
 \printbibliography[heading=bibintoc,title={Tài liệu tham khảo}]
 
 \section*{Khai báo sử dụng AI}
