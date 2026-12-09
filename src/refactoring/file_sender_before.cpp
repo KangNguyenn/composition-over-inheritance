@@ -1,3 +1,6 @@
+// Họ và tên: Nguyễn Minh Bão Khang
+// MSSV: 25120350
+
 #include <iostream>
 #include <string>
 
