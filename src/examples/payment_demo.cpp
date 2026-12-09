@@ -2,17 +2,21 @@
 
 namespace inheritance {
 class Checkout {
+private:
     int total;
 public:
     explicit Checkout(int amount) : total(amount) {}
-    virtual ~Checkout() = default;
-    void pay() const { process(total); }
+    virtual ~Checkout() {}
+
+    void pay() const {
+        process(total);
+    }
 protected:
     virtual void process(int amount) const = 0;
 };
 class CardCheckout : public Checkout {
 public:
-    using Checkout::Checkout;
+    explicit CardCheckout(int amount) : Checkout(amount) {}
 private:
     void process(int amount) const override {
         std::cout << "Card: " << amount << " VND\n";
@@ -20,10 +24,19 @@ private:
 };
 class CashCheckout : public Checkout {
 public:
-    using Checkout::Checkout;
+    explicit CashCheckout(int amount) : Checkout(amount) {}
 private:
     void process(int amount) const override {
         std::cout << "Cash: " << amount << " VND\n";
+    }
+};
+class QRCheckout : public Checkout {
+public:
+    explicit QRCheckout(int amount) : Checkout(amount) {}
+
+private:
+    void process(int amount) const override {
+        std::cout << "QR Payment: " << amount << " VND\n";
     }
 };
 }
@@ -31,7 +44,7 @@ private:
 namespace composition {
 class PaymentMethod {
 public:
-    virtual ~PaymentMethod() = default;
+    virtual ~PaymentMethod() {}
     virtual void process(int amount) const = 0;
 };
 class Card : public PaymentMethod {
@@ -53,6 +66,7 @@ public:
     }
 };
 class Checkout {
+private:
     int total;
     PaymentMethod* method;
 public:
@@ -86,11 +100,13 @@ public:
 int main() {
     std::cout << "Name: Nguyễn Minh Bão Khang\n";
     std::cout << "Student ID: 25120350\n";
-    std::cout << "[Inheritance - two independent checkout objects]\n";
+    std::cout << "[Inheritance - three independent checkout objects]\n";
     inheritance::CardCheckout card(150000);
     inheritance::CashCheckout cash(150000);
+    inheritance::QRCheckout qr(150000);
     card.pay();
     cash.pay();
+    qr.pay();
     std::cout << "[Composition - same checkout, different method]\n";
     composition::Checkout checkout(150000, new composition::Card());
     checkout.pay();
