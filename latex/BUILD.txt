@@ -1,0 +1,13 @@
+Biên dịch báo cáo LaTeX
+
+Cần GNU Make, XeLaTeX, BibLaTeX, Biber và bộ phông DejaVu (Serif, Sans, Sans Mono).
+Chạy từ thư mục gốc của repo:
+
+  cd latex
+  make
+
+Make chạy XeLaTeX, Biber và thêm hai lượt XeLaTeX để cập nhật mục lục,
+số trang và trích dẫn. Kết quả là latex/report.pdf.
+
+Sửa báo cáo trong report.tex và quản lý tài liệu trích dẫn trong references.bib.
+Dùng Biber cho danh mục tài liệu tham khảo. Chạy make clean để xóa tệp build.
