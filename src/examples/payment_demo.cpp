@@ -46,6 +46,12 @@ public:
         std::cout << "Cash: " << amount << " VND\n";
     }
 };
+class QRPayment : public PaymentMethod {
+public:
+    void process(int amount) const override {
+        std::cout << "QR Payment: " << amount << " VND\n";
+    }
+};
 class Checkout {
     int total;
     PaymentMethod* method;
@@ -75,7 +81,6 @@ public:
         }
     }
 };
-// TODO (student): Add QR payment and demonstrate switching to it.
 }
 
 int main(int argc, char* argv[]) {
@@ -94,5 +99,7 @@ int main(int argc, char* argv[]) {
     composition::Checkout checkout(150000, new composition::Card());
     checkout.pay();
     checkout.setMethod(new composition::Cash());
+    checkout.pay();
+    checkout.setMethod(new composition::QRPayment>());
     checkout.pay();
 }
