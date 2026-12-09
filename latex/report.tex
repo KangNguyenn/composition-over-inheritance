@@ -98,17 +98,13 @@
 
 \subsection{Kế thừa (Inheritance)}
 
-Kế thừa cho phép định nghĩa lớp dẫn xuất từ một lớp cơ sở. Trong C++, với kế thừa công khai (\texttt{public}), có thể dùng tham chiếu hoặc con trỏ đến đối tượng lớp dẫn xuất ở nơi cần tham chiếu hoặc con trỏ đến lớp cơ sở. Khi gọi một hàm ảo (\texttt{virtual}) qua kiểu cơ sở, chương trình chọn phiên bản tương ứng với kiểu thực tế của đối tượng. Nhờ đó, cùng một đoạn mã có thể xử lý nhiều kiểu. Lớp cơ sở cũng có thể cung cấp phần cài đặt chung để các lớp dẫn xuất dùng lại. Một lớp cơ sở trừu tượng có thể chỉ quy định giao diện, còn từng lớp dẫn xuất tự cài đặt.~\cites[C.121 và C.129]{cppcoreguidelines}{cppreference-derived}
+Kế thừa cho phép định nghĩa lớp dẫn xuất từ một lớp cơ sở. Trong C++, kế thừa công khai cho phép dùng đối tượng lớp dẫn xuất qua con trỏ hoặc tham chiếu kiểu cơ sở. Khi gọi hàm ảo, chương trình chọn phần cài đặt theo kiểu thực tế của đối tượng. Nhờ đó, nhiều kiểu có thể dùng chung một giao diện. Nếu lớp cơ sở có sẵn phần cài đặt phù hợp, các lớp dẫn xuất cũng có thể dùng lại phần đó.~\cites[C.121 và C.129]{cppcoreguidelines}{cppreference-derived}
 
-Quan hệ \textbf{IS-A} nghĩa là đối tượng thuộc lớp dẫn xuất có thể thay thế đối tượng thuộc lớp cơ sở mà vẫn giữ các cam kết của kiểu cơ sở. Ví dụ, nếu \texttt{Shape::area()} cam kết trả về diện tích không âm cho mọi hình hợp lệ, hàm nhận \texttt{const Shape\&} vẫn phải dựa được vào cam kết đó khi nhận một \texttt{Circle}. Khai báo kế thừa \texttt{public} cho phép chuyển kiểu, còn khả năng thay thế phụ thuộc vào hành vi của lớp dẫn xuất.~\cites{cppreference-derived}[mục 1]{liskov1994subtyping}
-
-Nhược điểm của kế thừa phần cài đặt là lớp dẫn xuất có thể phụ thuộc vào dữ liệu \texttt{protected} hoặc thứ tự gọi hàm của lớp cơ sở. Chẳng hạn, lớp dẫn xuất ghi nhật ký mỗi lần lớp cơ sở gọi một hàm ảo. Nếu lớp cơ sở thay đổi từ gọi một lần thành hai lần, nhật ký có thể bị ghi trùng dù chữ ký hàm vẫn giữ nguyên. Đây là một biểu hiện của vấn đề \emph{Fragile Base Class}.~\cites[C.133]{cppcoreguidelines}{mikhajlov1998fragile}
+Quan hệ \textbf{IS-A} đòi hỏi lớp dẫn xuất giữ các cam kết hành vi của lớp cơ sở. Trong ví dụ của cppreference, \texttt{ColorMenu} kế thừa \texttt{Menu} nhưng phải giữ số màu bằng số mục. Thao tác \texttt{push\_back} thừa hưởng có thể thêm mục mà không thêm màu, làm mất tính nhất quán. Ví dụ này cho thấy một quan hệ hợp lệ về cú pháp vẫn có thể sai về hành vi. Kế thừa phần cài đặt còn khiến thay đổi ở lớp cơ sở có thể làm hỏng lớp dẫn xuất.~\cite{cppreference-derived,mikhajlov1998fragile,liskov1994subtyping}
 
 \subsection{Kết hợp đối tượng (Composition)}
 
-Composition tổ chức một đối tượng bằng cách kết hợp các đối tượng đảm nhiệm những công việc riêng. Trong C++, cách đơn giản là đặt một đối tượng làm thành viên. Ví dụ, \texttt{ReportExporter} \textbf{có một} \texttt{CsvFormatter} và giao cho nó việc chuyển các hàng dữ liệu thành văn bản CSV. Đây là quan hệ \textbf{HAS-A}. \texttt{ReportExporter} điều phối việc xuất báo cáo, còn \texttt{CsvFormatter} xử lý định dạng. Các lớp khác cũng có thể dùng lại \texttt{CsvFormatter} qua giao diện của nó. Kế thừa tái sử dụng phần cài đặt từ lớp cơ sở, còn composition tái sử dụng bằng cách gọi đối tượng thành phần.~\cites[C.120]{cppcoreguidelines}{fowler2018delegate}
-
-Khi chỉ cần CSV, một thành viên kiểu \texttt{CsvFormatter} là đủ. Khi cần hỗ trợ nhiều định dạng, \texttt{ReportExporter} có thể nhận một đối tượng qua giao diện \texttt{Formatter}. Mã cấu hình chọn bộ định dạng CSV hoặc JSON. Việc thay bộ định dạng trong lúc chạy chỉ khả thi nếu thiết kế hỗ trợ thay thế và quản lý vòng đời của đối tượng thành phần.~\cites[C.120 và C.122]{cppcoreguidelines}[mục “Solution” và “Pros and Cons”]{refactoringguru-strategy}
+Composition xây dựng một đối tượng bằng cách kết hợp các đối tượng thành phần và giao việc cho chúng. Trong ví dụ của Fowler, thiết kế ban đầu cho \texttt{Stack} kế thừa \texttt{List}. Sau khi tái cấu trúc, \texttt{Stack} \textbf{có một} \texttt{List} để lưu trữ dữ liệu. Quan hệ \textbf{HAS-A} này cho phép \texttt{Stack} dùng lại phần lưu trữ qua các lời gọi đến \texttt{List} và tự quyết định những thao tác nào được công khai.~\cites[C.120]{cppcoreguidelines}{fowler2018delegate}
 
 \subsection{So sánh composition và kế thừa}
 
@@ -123,21 +119,21 @@ Khi chỉ cần CSV, một thành viên kiểu \texttt{CsvFormatter} là đủ. 
 \endhead
 \bottomrule
 \endlastfoot
-Tái sử dụng mã & Các lớp dẫn xuất dùng trực tiếp phần cài đặt chung khi có cùng nhu cầu và tuân theo cùng cam kết hành vi. & Các lớp thuộc những hệ phân cấp khác nhau có thể gọi cùng một đối tượng thành phần qua giao diện của nó. \\
-Mức độ phụ thuộc & Lớp dẫn xuất phụ thuộc vào cam kết của lớp cơ sở. Hàm ghi đè có thể phụ thuộc thêm vào dữ liệu \texttt{protected} hoặc cách lớp cơ sở gọi nó. & Lớp sử dụng phụ thuộc vào giao diện và hành vi của đối tượng thành phần. Giao diện nhỏ giúp giới hạn phạm vi phụ thuộc. \\
-Tính linh hoạt & Có thể chọn đối tượng thuộc lớp dẫn xuất khác khi chương trình chạy. Lớp cơ sở của mỗi kiểu cụ thể được xác định trong khai báo lớp. & Có thể cấu hình cùng một loại đối tượng với các thành phần khác nhau. Việc thay thành phần khi đang chạy phụ thuộc vào thiết kế. \\
-Khả năng mở rộng & Có thể thêm lớp dẫn xuất để mã hiện có tiếp tục sử dụng qua kiểu cơ sở. Nếu mỗi tổ hợp tính năng là một lớp, số lớp có thể tăng nhanh. & Có thể thêm và kết hợp các thành phần độc lập. Mã cấu hình chịu trách nhiệm lắp ghép những thành phần cần thiết. \\
-Khả năng bảo trì & Sửa lỗi trong phần cài đặt chung có thể có lợi cho nhiều lớp. Thay đổi cách lớp cơ sở gọi hàm ảo có thể ảnh hưởng đến nhiều hàm ghi đè. & Thay đổi có thể giới hạn trong một thành phần nếu nó giữ đúng cam kết với bên sử dụng. Nhiều lớp ủy quyền có thể làm luồng xử lý khó theo dõi. \\
-Kiểm thử & Có thể chạy cùng bộ kiểm thử cam kết hành vi cho mọi lớp dẫn xuất. Khi hàm ghi đè phụ thuộc vào lớp cơ sở, cần kiểm thử cả hai cùng nhau. & Có thể truyền thành phần giả để kiểm thử riêng lớp sử dụng, rồi kiểm thử riêng thành phần thật. Kiểm thử tích hợp xác nhận chúng phối hợp đúng. \\
+Tái sử dụng mã & Lớp dẫn xuất dùng trực tiếp phần cài đặt chung của lớp cơ sở. & Nhiều lớp có thể dùng chung thành phần qua giao diện của nó. \\
+Mức độ phụ thuộc & Lớp dẫn xuất phụ thuộc vào cam kết của lớp cơ sở và có thể phụ thuộc vào chi tiết như thứ tự gọi hàm ảo. & Lớp chứa phụ thuộc vào giao diện và hành vi của thành phần mà nó sử dụng. \\
+Tính linh hoạt & Có thể chọn một đối tượng thuộc lớp dẫn xuất khác lúc chạy. Hệ phân cấp của mỗi kiểu vẫn cố định. & Có thể thay thành phần trên cùng đối tượng nếu thiết kế hỗ trợ việc thay thế. \\
+Khả năng mở rộng & Thêm lớp dẫn xuất để mở rộng qua giao diện chung. Mô hình một lớp cho mỗi tổ hợp tính năng dễ làm tăng số lớp. & Bổ sung và kết hợp các thành phần độc lập. Mã cấu hình phải lắp ghép chúng. \\
+Khả năng bảo trì & Sửa phần cài đặt chung có thể sửa lỗi cho nhiều lớp. Thay đổi ở lớp cơ sở cũng có thể ảnh hưởng đến nhiều lớp dẫn xuất. & Thay đổi có thể giới hạn trong thành phần nếu giao diện và hành vi cam kết được giữ nguyên. Qua nhiều lớp ủy quyền, luồng xử lý khó theo dõi hơn. \\
+Kiểm thử & Có thể áp dụng cùng bộ kiểm thử cam kết hành vi cho các lớp dẫn xuất. Khi chúng phụ thuộc vào phần cài đặt chung, cần kiểm thử cả tương tác với lớp cơ sở. & Có thể kiểm thử riêng thành phần và truyền thành phần giả nếu thiết kế cho phép. Kiểm thử tích hợp xác nhận các phần phối hợp đúng. \\
 \end{longtable}
 
-Nguồn đối chiếu cho bảng gồm hướng dẫn thiết kế lớp trong C++, nghiên cứu về lớp cơ sở dễ vỡ và khả năng thay thế kiểu, cùng mẫu Strategy.~\cite{cppcoreguidelines,mikhajlov1998fragile,liskov1994subtyping,refactoringguru-strategy}
+Bảng tổng hợp các nhận xét về hệ phân cấp, khả năng thay thế kiểu, sự phụ thuộc vào lớp cơ sở và khả năng đổi thành phần.~\cite{cppcoreguidelines,mikhajlov1998fragile,liskov1994subtyping,refactoringguru-strategy}
 
 \subsection{Nguyên tắc ưu tiên composition hơn kế thừa}
 
-Ưu tiên composition khi một lớp cần dùng chức năng của đối tượng khác hoặc khi hành vi cần thay đổi độc lập. Ví dụ, để thêm định dạng JSON, có thể bổ sung một bộ định dạng thay vì tạo lớp con của \texttt{ReportExporter}. Nếu nơi lưu báo cáo cũng thay đổi độc lập, có thể kết hợp bộ định dạng với nơi lưu mà không cần tạo một lớp con cho mỗi tổ hợp. Cách này giảm nguy cơ tăng số lớp con và giảm phụ thuộc vào phần cài đặt của lớp cơ sở.~\cites[C.120 và C.129]{cppcoreguidelines}{fowler2018delegate}{mikhajlov1998fragile}{refactoringguru-strategy}
+Nếu một lớp chỉ cần dùng chức năng của lớp khác, hãy ưu tiên dùng thành phần và ủy quyền. Cách này giảm phụ thuộc vào phần cài đặt của lớp cơ sở và tránh tạo lớp con cho mỗi tổ hợp hành vi. Trong ví dụ Strategy về ứng dụng chỉ đường, ứng dụng giao việc tìm đường cho thuật toán phù hợp và có thể đổi thuật toán theo lựa chọn của người dùng.~\cites[C.120]{cppcoreguidelines}{mikhajlov1998fragile}{refactoringguru-strategy}
 
-Kế thừa công khai phù hợp khi các lớp dẫn xuất thật sự là những trường hợp cụ thể của kiểu cơ sở, giữ được cam kết hành vi của kiểu đó và có ích cho mã xử lý qua giao diện chung. Một thiết kế có thể dùng cả hai kỹ thuật. \texttt{CsvFormatter} và \texttt{JsonFormatter} kế thừa giao diện \texttt{Formatter}, còn \texttt{ReportExporter} sử dụng một bộ định dạng như thành phần.~\cites[C.120–C.122 và C.129]{cppcoreguidelines}{liskov1994subtyping}{refactoringguru-strategy}
+Kế thừa công khai phù hợp khi các kiểu có quan hệ IS-A và mã gọi cần xử lý chúng qua giao diện chung. C++ Core Guidelines minh họa điều này bằng hệ phân cấp \texttt{PushButton} → \texttt{AbstractButton} → \texttt{DrawableUIElement}. Quyết định thiết kế phụ thuộc vào việc cần biểu diễn một \textbf{kiểu con} hay cần dùng một \textbf{thành phần}.~\cites[C.120 và C.129]{cppcoreguidelines}{liskov1994subtyping}
 
 \section{Ví dụ thực tế}
 \subsection{Ví dụ 1}
