@@ -7,6 +7,8 @@
 **Ngôn ngữ minh họa:** C++17  
 **Ngày nộp:** 09/12/2026
 
+**Repository GitHub:** [KangNguyenn/composition-over-inheritance (latex-report)](https://github.com/KangNguyenn/composition-over-inheritance/tree/latex-report)
+
 ## Phần 1 – Khái niệm cơ bản
 
 ### 1. Kế thừa (Inheritance)
@@ -393,10 +395,12 @@ Trong quá trình nghiên cứu, em đã chỉnh sửa code trực tiếp trên 
 
 ## Tài liệu tham khảo
 
-- **[1]** Bjarne Stroustrup và Herb Sutter (biên tập). *C++ Core Guidelines*. 2015–nay. [Standard C++ Foundation](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c-hier-class-hierarchies-oop).
+Ngày truy cập các nguồn trực tuyến: 09/12/2026. “Không ghi năm” chỉ những trang không công bố năm phát hành.
+
+- **[1]** Bjarne Stroustrup và Herb Sutter (biên tập). *C++ Core Guidelines*. 2015 (công bố lần đầu; tiếp tục cập nhật). [Standard C++ Foundation](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c-hier-class-hierarchies-oop).
 - **[2]** Các tác giả đóng góp cho cppreference.com. *Derived classes*. Không ghi năm. [Public inheritance](https://en.cppreference.com/cpp/language/derived_class#Public_inheritance).
 - **[3]** Martin Fowler. *Replace Superclass with Delegate*. Danh mục trực tuyến của *Refactoring*, ấn bản 2, 2018. [Refactoring catalog](https://refactoring.com/catalog/replaceSuperclassWithDelegate.html).
-- **[4]** Leonid Mikhajlov và Emil Sekerinski. *A Study of the Fragile Base Class Problem*. ECOOP, 1998. [McMaster University](https://experts.mcmaster.ca/scholarly-works/1406792).
+- **[4]** Leonid Mikhajlov và Emil Sekerinski. *A Study of the Fragile Base Class Problem*. ECOOP 1998, LNCS 1445, tr. 355–382. [McMaster University](https://experts.mcmaster.ca/scholarly-works/1406792).
 - **[5]** Barbara H. Liskov và Jeannette M. Wing. *A Behavioral Notion of Subtyping*. ACM TOPLAS, 16(6), 1994, tr. 1811–1841. [PDF](https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf).
 - **[6]** Refactoring.Guru. *Strategy*. Không ghi năm. [Bài viết Strategy](https://refactoring.guru/design-patterns/strategy).
 - **[7]** Refactoring.Guru. *Decorator*. Không ghi năm. [Bài viết Decorator](https://refactoring.guru/design-patterns/decorator).
